@@ -151,9 +151,22 @@ end
 
 local function has_surface_overlay(cx, pane_id: number): boolean
 	local ok_surf, surf = pcall(function()
-		return cx.session:surface(pane_id, { depth = 1 })
+		return cx.session:surface(pane_id, { depth = 2 })
 	end)
-	return ok_surf and surf ~= nil and type(surf) ~= "string" and surf.layer ~= nil
+	if not ok_surf or type(surf) ~= "table" then
+		return false
+	end
+	local layer = surf.layer
+	if type(layer) ~= "table" then
+		return false
+	end
+	if type(layer.c) == "table" and #layer.c > 0 then
+		return true
+	end
+	if type(layer.more) == "number" and layer.more > 0 then
+		return true
+	end
+	return false
 end
 
 tern.command({
