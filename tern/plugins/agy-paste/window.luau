@@ -21,6 +21,38 @@ local function is_agy_tern(pane): boolean
 	return false
 end
 
+local function is_codex_cli(pane): boolean
+	if not pane then
+		return false
+	end
+	if pane.kind ~= nil and pane.kind ~= "terminal" then
+		return false
+	end
+	if pane.running and contains_ci(pane.running.line, "tern acp") then
+		return false
+	end
+	if contains_ci(pane.program, "codex") then
+		return true
+	end
+	if pane.running and contains_ci(pane.running.line, "codex") then
+		return true
+	end
+	if contains_ci(pane.title, "codex") then
+		return true
+	end
+	return false
+end
+
+local function image_paste_seq(pane): string?
+	if is_agy_tern(pane) then
+		return string.char(27) .. "v"
+	end
+	if is_codex_cli(pane) then
+		return string.char(22)
+	end
+	return nil
+end
+
 local function parse_mimes(stdout: string): (boolean, boolean)
 	local has_image = false
 	local has_text = false
@@ -40,12 +72,12 @@ local function parse_mimes(stdout: string): (boolean, boolean)
 	return has_image, has_text
 end
 
-local function handle_probe_result(stdout: string, target_id: number, cb_cx)
+local function handle_probe_result(stdout: string, target_id: number, image_seq: string, cb_cx)
 	local has_image, has_text = parse_mimes(stdout)
 	if has_image and not has_text then
 		local focused_id = cb_cx.session:focused()
 		if focused_id == target_id then
-			cb_cx:run(target_id, string.char(27) .. "v")
+			cb_cx:run(target_id, image_seq)
 			return
 		end
 	end
@@ -58,7 +90,8 @@ tern.override("paste", function(cx): boolean?
 		return false
 	end
 	local pane = cx.session:pane(pane_id)
-	if not is_agy_tern(pane) then
+	local image_seq = image_paste_seq(pane)
+	if not image_seq then
 		return false
 	end
 
@@ -72,7 +105,7 @@ tern.override("paste", function(cx): boolean?
 			return
 		end
 		if res.status == 0 then
-			handle_probe_result(res.stdout, pane_id, cb_cx)
+			handle_probe_result(res.stdout, pane_id, image_seq, cb_cx)
 			return
 		end
 		if wayland and wayland ~= "" then
@@ -84,7 +117,7 @@ tern.override("paste", function(cx): boolean?
 						return
 					end
 					if xres.status == 0 then
-						handle_probe_result(xres.stdout, pane_id, x_cx)
+						handle_probe_result(xres.stdout, pane_id, image_seq, x_cx)
 					else
 						x_cx:command("paste")
 					end

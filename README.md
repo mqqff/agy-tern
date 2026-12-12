@@ -10,7 +10,7 @@ Repository: `https://github.com/mqqff/agy-tern`
 
 - `tern/plugins/agy-paste/`
   - `window.luau`:
-    - **Image clipboard paste** (`Ctrl+V` / `paste` override) in `agy-tern` using `wl-paste` (Wayland) or `xclip` (X11)
+    - **Image clipboard paste** (`Ctrl+V` / `paste` override) in `agy-tern` and Codex CLI (`codex`) using `wl-paste` (Wayland) or `xclip` (X11)
     - **Smart `Ctrl+A`** (`plugin.agy-paste.ctrl-a`) so select-all works inside `agy-tern` without breaking normal terminal `Ctrl+A`
     - **`Ctrl+Home` / `Ctrl+End` bridge** (`scroll_top` / `scroll_bottom` overrides forwarded to `agy-tern`)
   - `styles.css`:
