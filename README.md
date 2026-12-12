@@ -12,7 +12,7 @@ Repository: `https://github.com/mqqff/agy-tern`
   - `window.luau`:
     - **Image clipboard paste** (`Ctrl+V` / `paste` override) in `agy-tern` and Codex CLI (`codex`) using `wl-paste` (Wayland) or `xclip` (X11)
     - **Smart `Ctrl+A`** (`plugin.agy-paste.ctrl-a`) so select-all works inside `agy-tern` without breaking normal terminal `Ctrl+A`
-    - **`Ctrl+Home` / `Ctrl+End` bridge** (`scroll_top` / `scroll_bottom` overrides forwarded to `agy-tern`)
+    - **Smart `Ctrl+Home` / `Ctrl+End`** (`plugin.agy-paste.ctrl-home` / `plugin.agy-paste.ctrl-end`): forwards `ESC[1;5H` / `ESC[1;5F` to `agy-tern` and running terminal apps (`nano`, `vim`, SSH, etc.) while keeping Tern scrollback at the shell prompt
   - `styles.css`:
     - `agy-tern` conversation/composer typography & layout tweaks
     - `.sf-overlay.modal` fixes so long text inputs and multi-line option buttons wrap instead of clipping
@@ -46,8 +46,8 @@ After `install.sh`, inside Tern:
 
 ```json
 "ctrl+a": "plugin.agy-paste.ctrl-a",
-"ctrl+home": "scroll_top",
-"ctrl+end": "scroll_bottom"
+"ctrl+home": "plugin.agy-paste.ctrl-home",
+"ctrl+end": "plugin.agy-paste.ctrl-end"
 ```
 
 ## After `agy-tern` Updates

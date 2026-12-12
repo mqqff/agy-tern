@@ -196,6 +196,73 @@ tern.command({
 	end,
 })
 
+local function is_shell_program(program: string?): boolean
+	if not program or program == "" then
+		return false
+	end
+	local base = string.lower(string.match(program, "([^/\\]+)$") or program)
+	base = string.gsub(base, "^%-", "")
+	return base == "bash"
+		or base == "zsh"
+		or base == "fish"
+		or base == "sh"
+		or base == "dash"
+		or base == "nu"
+end
+
+local function is_terminal_app_running(pane): boolean
+	if not pane or pane.kind ~= "terminal" then
+		return false
+	end
+	if pane.running ~= nil then
+		return true
+	end
+	if pane.at_prompt == false then
+		return true
+	end
+	if pane.at_prompt == true then
+		return false
+	end
+	return not is_shell_program(pane.program)
+end
+
+local function register_smart_ctrl_scroll(id: string, title: string, scroll_action: string, seq: string)
+	tern.command({
+		id = id,
+		title = title,
+		run = function(cx)
+			local pane_id = cx.session:focused()
+			if not pane_id then
+				pcall(function()
+					cx:action(scroll_action)
+				end)
+				return
+			end
+			local pane = cx.session:pane(pane_id)
+			if is_agy_tern(pane) then
+				if has_surface_overlay(cx, pane_id) then
+					pcall(function()
+						cx:action(scroll_action)
+					end)
+					return
+				end
+				cx:run(pane_id, seq)
+				return
+			end
+			if is_terminal_app_running(pane) then
+				cx:run(pane_id, seq)
+				return
+			end
+			pcall(function()
+				cx:action(scroll_action)
+			end)
+		end,
+	})
+end
+
+register_smart_ctrl_scroll("ctrl-home", "Smart Ctrl+Home (nano/TUI + agy-tern + scrollback)", "scroll_top", string.char(27) .. "[1;5H")
+register_smart_ctrl_scroll("ctrl-end", "Smart Ctrl+End (nano/TUI + agy-tern + scrollback)", "scroll_bottom", string.char(27) .. "[1;5F")
+
 local function override_agy_scroll(action: string, seq: string)
 	tern.override(action, function(cx): boolean?
 		local pane_id = cx.session:focused()

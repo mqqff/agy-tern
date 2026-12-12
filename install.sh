@@ -94,11 +94,15 @@ keybinds = data.setdefault("keybinds", {})
 if isinstance(keybinds, dict):
     desired_keybinds = {
         "ctrl+a": "plugin.agy-paste.ctrl-a",
+        "ctrl+home": "plugin.agy-paste.ctrl-home",
+        "ctrl+end": "plugin.agy-paste.ctrl-end",
+    }
+    legacy_upgrade = {
         "ctrl+home": "scroll_top",
         "ctrl+end": "scroll_bottom",
     }
     for key, action in desired_keybinds.items():
-        if key not in keybinds:
+        if key not in keybinds or keybinds[key] == legacy_upgrade.get(key):
             keybinds[key] = action
             changed = True
         elif keybinds[key] != action:
