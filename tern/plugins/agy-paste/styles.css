@@ -1,13 +1,11 @@
 .sf-scroll[data-id="main.conversation"] > .sf-scroll-view {
-	padding-left: 24px;
-	padding-right: 24px;
-	padding-bottom: 24px;
+	padding: 0 24px 24px !important;
 	box-sizing: border-box;
 }
 
 .sf-scroll[data-id="main.conversation"] > .sf-scroll-view > * {
 	width: 100%;
-	max-width: 960px;
+	max-width: 960px !important;
 	align-self: center;
 	margin-left: auto;
 	margin-right: auto;
@@ -131,4 +129,19 @@
 	text-overflow: clip;
 	margin: 0;
 	padding: 0;
+}
+
+.sf-scroll[data-id="main.conversation"] .sf-message[data-side="start"] .sf-md {
+	max-width: 100% !important;
+}
+
+.sf-col[data-role="agy.dock.center"] > .sf-col[data-id][data-role="omp.editor"] {
+	position: relative !important;
+}
+
+@media (max-width: 560px) {
+	.sf-scroll[data-id="main.conversation"] > .sf-scroll-view {
+		padding-left: 8px !important;
+		padding-right: 8px !important;
+	}
 }
